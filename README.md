@@ -1,1 +1,1 @@
-TraceForge v0.4.0 private pilot source is being committed in this release branch. See docs below.
+TraceForge v0.4.0 source snapshot is prepared in the local release archive. This blob acts as a staging marker while the GitHub connector's contents API is unavailable on non-default branches.
