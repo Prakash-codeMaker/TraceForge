@@ -24,15 +24,15 @@ jobs:
         id: gate
         shell: bash
         env:
-          CELLVIBE_READ_TOKEN: ${{ secrets.CELLVIBE_READ_TOKEN }}
+          CELLVIBE_DEPLOY_KEY: ${{ secrets.CELLVIBE_DEPLOY_KEY }}
         run: |
           set -eu
-          if [ -n "${CELLVIBE_READ_TOKEN:-}" ]; then
+          if [ -n "${CELLVIBE_DEPLOY_KEY:-}" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Read-only CellVibe checkout credential is configured."
+            echo "::notice::Read-only CellVibe deploy key is configured."
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Tests are gated. Add the CELLVIBE_READ_TOKEN repository secret, then push a new commit to this diagnostic branch."
+            echo "::notice::Tests are gated. Add the CELLVIBE_DEPLOY_KEY repository secret, then push a new commit to this diagnostic branch."
           fi
 
   test:
@@ -51,7 +51,7 @@ jobs:
         with:
           repository: cell-vibe/cellvibe
           ref: 1325baf3f89fe6cb723fd5fbcabd6ddc2adb637c
-          token: ${{ secrets.CELLVIBE_READ_TOKEN }}
+          ssh-key: ${{ secrets.CELLVIBE_DEPLOY_KEY }}
           path: cellvibe
           persist-credentials: false
 
