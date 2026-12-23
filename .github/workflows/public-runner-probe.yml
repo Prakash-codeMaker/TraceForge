@@ -1,0 +1,23 @@
+name: Public hosted runner control probe
+
+on:
+  push:
+    branches:
+      - diagnostics/gha-public-runner-probe-2026-12-23
+
+permissions: {}
+
+jobs:
+  hosted-runner:
+    name: Public ubuntu runner allocation
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Prove public runner allocation without checkout or secrets
+        shell: bash
+        run: |
+          set -eu
+          echo "PUBLIC_RUNNER_ASSIGNED"
+          echo "runner_os=${RUNNER_OS:-unknown}"
+          echo "runner_name=${RUNNER_NAME:-unknown}"
+          uname -a
