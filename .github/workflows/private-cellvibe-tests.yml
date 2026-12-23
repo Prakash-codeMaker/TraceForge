@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: cell-vibe/cellvibe
-          ref: 1325baf3f89fe6cb723fd5fbcabd6ddc2adb637c
+          ref: d18f6908dea3344946bcf2db72e3de7c65a69fd7
           ssh-key: ${{ secrets.CELLVIBE_DEPLOY_KEY }}
           path: cellvibe
           persist-credentials: false
