@@ -5,48 +5,33 @@ on:
     branches:
       - diagnostics/private-cellvibe-matrix-2026-12-23
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: cellvibe-private-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  credential-gate:
-    name: Check read-only private-repository credential
+  test:
+    name: CellVibe cross-version tests
     runs-on: ubuntu-latest
-    timeout-minutes: 2
-    outputs:
-      ready: ${{ steps.gate.outputs.ready }}
+    environment:
+      name: cellvibe-private-ci
+    timeout-minutes: 90
     steps:
-      - name: Check whether the scoped secret is configured
-        id: gate
+      - name: Verify protected environment deploy key exists
         shell: bash
         env:
           CELLVIBE_DEPLOY_KEY: ${{ secrets.CELLVIBE_DEPLOY_KEY }}
         run: |
           set -eu
-          if [ -n "${CELLVIBE_DEPLOY_KEY:-}" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Read-only CellVibe deploy key is configured."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Tests are gated. Add the CELLVIBE_DEPLOY_KEY repository secret, then push a new commit to this diagnostic branch."
+          if [ -z "${CELLVIBE_DEPLOY_KEY:-}" ]; then
+            echo "::error::Create the cellvibe-private-ci environment and add its CELLVIBE_DEPLOY_KEY secret before triggering this workflow."
+            exit 1
           fi
+          echo "Protected environment credential is present."
 
-  test:
-    name: CellVibe Python ${{ matrix.python-version }}
-    needs: credential-gate
-    if: needs.credential-gate.outputs.ready == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12"]
-    steps:
-      - name: Check out private CellVibe source at the reviewed PR head
+      - name: Check out the pinned private CellVibe implementation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: cell-vibe/cellvibe
@@ -55,12 +40,12 @@ jobs:
           path: cellvibe
           persist-credentials: false
 
-      - name: Set up Python
+      - name: Set up Python 3.10
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.10"
 
-      - name: Install CellVibe and test extras
+      - name: Install CellVibe test extras on Python 3.10
         working-directory: cellvibe
         shell: bash
         env:
@@ -72,17 +57,88 @@ jobs:
           python -m pip install -e ".[dev,atlas,excel,scientific,imaging]"
           python -m pip check
 
-      - name: Run focused reproducibility tests
+      - name: Run focused reproducibility tests on Python 3.10
         working-directory: cellvibe
         shell: bash
         run: |
           set -eu
+          echo "## Python 3.10 — focused reproducibility tests" >> "$GITHUB_STEP_SUMMARY"
           python -m pytest -q --tb=no \
             tests/test_replay.py \
             tests/test_reproducibility.py \
             tests/test_reproducibility_http.py
 
-      - name: Run complete test suite
+      - name: Run full test suite on Python 3.10
+        working-directory: cellvibe
+        shell: bash
+        run: |
+          set -eu
+          python -m pytest -q --tb=no
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install CellVibe test extras on Python 3.11
+        working-directory: cellvibe
+        shell: bash
+        env:
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+          PIP_NO_COLOR: "1"
+        run: |
+          set -eu
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,atlas,excel,scientific,imaging]"
+          python -m pip check
+
+      - name: Run focused reproducibility tests on Python 3.11
+        working-directory: cellvibe
+        shell: bash
+        run: |
+          set -eu
+          echo "## Python 3.11 — focused reproducibility tests" >> "$GITHUB_STEP_SUMMARY"
+          python -m pytest -q --tb=no \
+            tests/test_replay.py \
+            tests/test_reproducibility.py \
+            tests/test_reproducibility_http.py
+
+      - name: Run full test suite on Python 3.11
+        working-directory: cellvibe
+        shell: bash
+        run: |
+          set -eu
+          python -m pytest -q --tb=no
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install CellVibe test extras on Python 3.12
+        working-directory: cellvibe
+        shell: bash
+        env:
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+          PIP_NO_COLOR: "1"
+        run: |
+          set -eu
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,atlas,excel,scientific,imaging]"
+          python -m pip check
+
+      - name: Run focused reproducibility tests on Python 3.12
+        working-directory: cellvibe
+        shell: bash
+        run: |
+          set -eu
+          echo "## Python 3.12 — focused reproducibility tests" >> "$GITHUB_STEP_SUMMARY"
+          python -m pytest -q --tb=no \
+            tests/test_replay.py \
+            tests/test_reproducibility.py \
+            tests/test_reproducibility_http.py
+
+      - name: Run full test suite on Python 3.12
         working-directory: cellvibe
         shell: bash
         run: |
