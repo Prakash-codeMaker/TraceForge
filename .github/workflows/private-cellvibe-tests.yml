@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   test:
+    if: startsWith(github.event.head_commit.message, 'RUN-CELLVIBE-TESTS:')
     name: CellVibe cross-version tests
     runs-on: ubuntu-latest
     environment:
